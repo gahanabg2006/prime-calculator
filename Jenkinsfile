@@ -12,6 +12,7 @@ pipeline {
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -31,6 +32,18 @@ pipeline {
             post {
                 always {
                     junit '**/target/surefire-reports/*.xml'
+                }
+            }
+        }
+
+        stage('SonarQube Code Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    bat '''
+                        mvn sonar:sonar ^
+                        -Dsonar.projectKey=prime-calculator ^
+                        -Dsonar.projectName=prime-calculator
+                    '''
                 }
             }
         }
@@ -76,7 +89,7 @@ pipeline {
 
     post {
         success {
-            echo 'SUCCESS: Build, tests and Docker Hub push completed!'
+            echo 'SUCCESS: Build, tests, SonarQube analysis and Docker Hub push completed!'
         }
         failure {
             echo 'FAILED: Check Jenkins Console Output.'
