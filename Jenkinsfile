@@ -36,17 +36,19 @@ pipeline {
             }
         }
 
-        stage('SonarQube Code Analysis') {
-            steps {
-                withSonarQubeEnv('SonarQube') {
-                    bat '''
-                        mvn sonar:sonar ^
-                        -Dsonar.projectKey=prime-calculator ^
-                        -Dsonar.projectName=prime-calculator
-                    '''
-                }
-            }
+        
+stage('SonarQube Code Analysis') {
+    steps {
+        withSonarQubeEnv('SonarQube') {
+            bat '''
+                mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar ^
+                -Dsonar.projectKey=prime-calculator ^
+                -Dsonar.projectName=prime-calculator
+            '''
         }
+    }
+}
+
 
         stage('Docker Image Build') {
             steps {
